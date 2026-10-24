@@ -7,6 +7,7 @@
 #include "include/appointment.h"
 #include "include/search.h"
 #include "include/user.h"
+#include "include/dashboard.h"
 
 using namespace std;
 
@@ -229,9 +230,10 @@ void administratorMenu()
     cout << "3. Add Appointments" << endl;
     cout << "4. Update Appointments " << endl;
     cout << "5. Track Appointments" << endl;
-    cout << "6. Reports" << endl;
-    cout << "7. User Accounts" << endl;
-    cout << "8. Logout" << endl;
+    cout << "6. Dashboard" << endl;
+    cout << "7. Reports" << endl;
+    cout << "8. User Accounts" << endl;
+    cout << "9. Logout" << endl;
 
     cout << "\nEnter Your Choice: ";
     option = getMenuChoice();
@@ -259,14 +261,18 @@ void administratorMenu()
       break;
 
     case 6:
-      reportsMenu();
+      displayDashboard();
       break;
 
     case 7:
-      userManagementMenu();
+      reportsMenu();
       break;
 
     case 8:
+      userManagementMenu();
+      break;
+
+    case 9:
       cout << "Logging Out..." << endl;
       return;
 

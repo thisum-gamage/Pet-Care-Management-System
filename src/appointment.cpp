@@ -30,10 +30,10 @@ void addAppointment()
   appointment.appointmentDate = getValidDate(
       "Enter Appointment Date (YYYY-MM-DD): ");
 
-  appointment.serviceType = getNonEmptyInput(
+  appointment.serviceType = getNonEmptyNoCommaInput(
       "Enter Service Type: ");
 
-  appointment.symptoms = getNonEmptyInput(
+  appointment.symptoms = getNonEmptyNoCommaInput(
       "Enter Pet Symptoms (do not use commas): ");
 
   appointment.treatmentNotes = "None";
@@ -86,13 +86,18 @@ void updateAppointment()
 
   while (getline(inputFile, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Appointment appointment = parseAppointment(line);
 
     if (appointment.appointmentNumber == updateID)
     {
       clearInput();
 
-      appointment.treatmentNotes = getNonEmptyInput(
+      appointment.treatmentNotes = getNonEmptyNoCommaInput(
           "Enter New Treatment Notes (do not use commas): ");
 
       cout << "Enter New Appointment Status" << endl;
@@ -142,10 +147,18 @@ void updateAppointment()
 
   if (found)
   {
-    remove(APPOINTMENTS_FILE.c_str());
-    rename(TEMP_FILE_1.c_str(), APPOINTMENTS_FILE.c_str());
-
-    cout << "Appointment record updated successfully." << endl;
+    if (remove(APPOINTMENTS_FILE.c_str()) != 0)
+    {
+      cout << "Error: Could not replace appointments file. Temp file kept at " << TEMP_FILE_1 << endl;
+    }
+    else if (rename(TEMP_FILE_1.c_str(), APPOINTMENTS_FILE.c_str()) != 0)
+    {
+      cout << "Error: Could not rename temporary file to " << APPOINTMENTS_FILE << endl;
+    }
+    else
+    {
+      cout << "Appointment record updated successfully." << endl;
+    }
   }
 
   else
@@ -203,11 +216,6 @@ bool displayPetAppointments(const string &petID)
 
   appointmentFile.close();
 
-  if (!found)
-  {
-    cout << "No appointments found for this pet.\n";
-  }
-
   return found;
 }
 
@@ -228,10 +236,16 @@ void searchByAppointmentIDOrPetID(string searchID)
 
   while (getline(file, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Appointment appointment = parseAppointment(line);
 
-    if (searchID == appointment.appointmentNumber ||
-        searchID == appointment.petID)
+    if (upperSearchID == appointment.appointmentNumber ||
+        upperSearchID == appointment.petID)
+
     {
       cout << "\n----- Appointment Found! -----" << endl;
 
@@ -265,6 +279,11 @@ void viewAppointmentList()
 
   while (getline(file, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Appointment appointment = parseAppointment(line);
 
     displayAppointment(appointment);
@@ -290,7 +309,7 @@ void viewAppointmentsByStatus()
   cout << "2. View Completed Appointments" << endl;
   cout << "3. Back to Main Menu" << endl;
 
-  cout << "Enter Your Choice: " << endl;
+  cout << "Enter Your Choice: ";
   choice = getMenuChoice();
 
   if (choice == 1)
@@ -324,6 +343,11 @@ void viewAppointmentsByStatus()
 
   while (getline(file, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Appointment appointment = parseAppointment(line);
 
     if (appointment.appointmentStatus == status)

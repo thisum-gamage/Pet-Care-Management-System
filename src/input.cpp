@@ -2,6 +2,7 @@
 #include <limits>
 #include <algorithm>
 #include <cctype>
+#include <stdexcept>
 
 #include "../include/input.h"
 
@@ -58,23 +59,57 @@ string getNonEmptyInput(const string &prompt)
   }
 }
 
+string getNonEmptyNoCommaInput(const string &prompt)
+{
+  while (true)
+  {
+    string input = getNonEmptyInput(prompt);
+
+    if (input.find(',') == string::npos)
+    {
+      return input;
+    }
+
+    cout << "Commas (,) are not allowed. Please try again.\n";
+  }
+}
+
 int getValidAge(const string &prompt)
 {
-  int age;
+  string input;
 
   while (true)
   {
     cout << prompt;
+    getline(cin, input);
 
-    if (cin >> age && age >= 0 && age <= 100)
+    bool isNumber = !input.empty();
+
+    for (char character : input)
     {
-      clearInput();
-      return age;
+      if (!isdigit(static_cast<unsigned char>(character)))
+      {
+        isNumber = false;
+        break;
+      }
+    }
+
+    if (isNumber)
+    {
+      try
+      {
+        int age = stoi(input);
+        if (age >= 0 && age <= 100)
+        {
+          return age;
+        }
+      }
+      catch (const out_of_range &)
+      {
+      }
     }
 
     cout << "Invalid age. Please enter a number between 0 and 100." << endl;
-    cin.clear();
-    clearInput();
   }
 }
 
@@ -86,7 +121,11 @@ int getMenuChoice()
   {
     if (cin >> input)
     {
-      bool isNumber = !input.empty();
+      string rest;
+      getline(cin, rest);
+
+      bool hasExtraText = rest.find_first_not_of(" \t\r") != string::npos;
+      bool isNumber = !input.empty() && !hasExtraText;
 
       for (char character : input)
       {
@@ -99,15 +138,22 @@ int getMenuChoice()
 
       if (isNumber)
       {
-        clearInput();
-        return stoi(input);
+        try
+        {
+          return stoi(input);
+        }
+        catch (const out_of_range &)
+        {
+        }
       }
+    }
+    else
+    {
+      cin.clear();
+      clearInput();
     }
 
     cout << "Invalid input. Please enter a number.\n";
-
-    cin.clear();
-    clearInput();
   }
 }
 
@@ -165,7 +211,7 @@ bool isValidDateFormat(const string &date)
     return false;
   }
 
-  for (int i = 0; i < date.length(); i++)
+  for (size_t i = 0; i < date.length(); i++)
   {
     if (i == 4 || i == 7)
     {
@@ -178,7 +224,23 @@ bool isValidDateFormat(const string &date)
     }
   }
 
-  return true;
+  int year = stoi(date.substr(0, 4));
+  int month = stoi(date.substr(5, 2));
+  int day = stoi(date.substr(8, 2));
+
+  if (year < 1900 || year > 2100 || month < 1 || month > 12)
+  {
+    return false;
+  }
+
+  int daysInMonth[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  bool isLeapYear = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+  if (isLeapYear)
+  {
+    daysInMonth[1] = 29;
+  }
+
+  return day >= 1 && day <= daysInMonth[month - 1];
 }
 
 string getValidDate(const string &prompt)

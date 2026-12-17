@@ -17,7 +17,17 @@ bool usernameExists(const string &username)
 
   while (getline(file, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     User user = parseUser(line);
+
+    if (user.userID == -1)
+    {
+      continue;
+    }
 
     if (user.username == username)
     {
@@ -37,8 +47,15 @@ void addUserAccount()
 
   cout << "\n===== Add User Account =====" << endl;
 
-  cout << "Enter Username: ";
-  getline(cin, user.username);
+  while (true)
+  {
+    user.username = getNonEmptyInput("Enter Username (no spaces or commas): ");
+    if (user.username.find_first_of(" \t,") == string::npos)
+    {
+      break;
+    }
+    cout << "Username cannot contain spaces or commas.\n";
+  }
 
   if (usernameExists(user.username))
   {
@@ -46,8 +63,15 @@ void addUserAccount()
     return;
   }
 
-  cout << "Enter Password: ";
-  getline(cin, user.password);
+  while (true)
+  {
+    user.password = getNonEmptyInput("Enter Password (no spaces or commas): ");
+    if (user.password.find_first_of(" \t,") == string::npos)
+    {
+      break;
+    }
+    cout << "Password cannot contain spaces or commas.\n";
+  }
 
   while (true)
   {
@@ -116,7 +140,17 @@ void viewUserList()
 
   while (getline(file, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     User user = parseUser(line);
+
+    if (user.userID == -1)
+    {
+      continue;
+    }
 
     cout << "\nUser ID  : " << user.userID << endl;
     cout << "Username : " << user.username << endl;

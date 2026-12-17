@@ -16,7 +16,6 @@ void searchByOwnerID(string searchID)
   searchID = convertToUpper(searchID);
 
   string line;
-  Owner owner;
   bool found = false;
 
   ifstream file(OWNERS_FILE);
@@ -29,6 +28,11 @@ void searchByOwnerID(string searchID)
 
   while (getline(file, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Owner owner = parseOwner(line);
 
     if (searchID == owner.ownerID)
@@ -44,7 +48,7 @@ void searchByOwnerID(string searchID)
 
   if (!found)
   {
-    cout << "No owner records are available." << endl;
+    cout << "No owner found with this Owner ID!" << endl;
   }
 }
 
@@ -64,6 +68,11 @@ void searchByMobileNumber(string searchID)
 
   while (getline(ownersFile, ownerLine))
   {
+    if (ownerLine.empty() || ownerLine.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Owner owner = parseOwner(ownerLine);
 
     if (searchID == owner.mobileNumber)
@@ -137,6 +146,11 @@ void searchAppointmentsByOwnerID(string searchID)
 
   while (getline(ownerFile, ownerLine))
   {
+    if (ownerLine.empty() || ownerLine.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Owner owner = parseOwner(ownerLine);
 
     if (searchID == owner.ownerID)

@@ -98,8 +98,8 @@ void addPetOwner()
   Owner owner;
 
   owner.ownerID = generateOwnerID();
-  owner.firstName = getNonEmptyInput("Enter Your First Name: ");
-  owner.lastName = getNonEmptyInput("Enter Your Last Name: ");
+  owner.firstName = getNonEmptyNoCommaInput("Enter Your First Name: ");
+  owner.lastName = getNonEmptyNoCommaInput("Enter Your Last Name: ");
   owner.mobileNumber = getValidMobileNumber();
 
   if (mobileExists(owner.mobileNumber))
@@ -108,7 +108,7 @@ void addPetOwner()
     return;
   }
 
-  owner.address = getNonEmptyInput(
+  owner.address = getNonEmptyNoCommaInput(
       "Enter Your Address (do not use commas): ");
 
   owner.registeredDate = getValidDate(
@@ -157,6 +157,11 @@ void updatePetOwner()
 
   while (getline(inputFile, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Owner owner = parseOwner(line);
 
     if (owner.ownerID == updateID)
@@ -164,18 +169,21 @@ void updatePetOwner()
 
       clearInput();
 
-      owner.firstName = getNonEmptyInput("Enter New First Name: ");
-      owner.lastName = getNonEmptyInput("Enter New Last Name: ");
+      owner.firstName = getNonEmptyNoCommaInput("Enter New First Name: ");
+      owner.lastName = getNonEmptyNoCommaInput("Enter New Last Name: ");
 
       owner.mobileNumber = getValidMobileNumber();
 
       if (duplicateMobileCheck(owner))
       {
         cout << "This mobile number is already registered to another owner." << endl;
+        inputFile.close();
+        tempFile2.close();
+        remove(TEMP_FILE_2.c_str());
         return;
       }
 
-      owner.address = getNonEmptyInput("Enter New Address: ");
+      owner.address = getNonEmptyNoCommaInput("Enter New Address (do not use commas): ");
 
       owner.registeredDate = getValidDate(
           "Enter New Registered Date (YYYY-MM-DD): ");
@@ -195,10 +203,18 @@ void updatePetOwner()
 
   if (found)
   {
-    remove(OWNERS_FILE.c_str());
-    rename(TEMP_FILE_2.c_str(), OWNERS_FILE.c_str());
-
-    cout << "Owner record updated successfully." << endl;
+    if (remove(OWNERS_FILE.c_str()) != 0)
+    {
+      cout << "Error: Could not replace owners file. Temp file kept at " << TEMP_FILE_2 << endl;
+    }
+    else if (rename(TEMP_FILE_2.c_str(), OWNERS_FILE.c_str()) != 0)
+    {
+      cout << "Error: Could not rename temporary file to " << OWNERS_FILE << endl;
+    }
+    else
+    {
+      cout << "Owner record updated successfully." << endl;
+    }
   }
 
   else
@@ -225,6 +241,11 @@ void viewOwnerList()
 
   while (getline(file, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Owner owner = parseOwner(line);
 
     displayOwner(owner);

@@ -40,7 +40,14 @@ Pet parsePet(const string &line)
   getline(ss, pet.gender, ',');
   getline(ss, pet.specialNotes, ',');
 
-  pet.age = stoi(tempAge);
+  try
+  {
+    pet.age = stoi(tempAge);
+  }
+  catch (...)
+  {
+    pet.age = -1;
+  }
 
   return pet;
 }
@@ -73,7 +80,14 @@ User parseUser(const string &line)
   getline(ss, user.password, ',');
   getline(ss, user.role, ',');
 
-  user.userID = stoi(tempUserID);
+  try
+  {
+    user.userID = stoi(tempUserID);
+  }
+  catch (...)
+  {
+    user.userID = -1;
+  }
 
   return user;
 }

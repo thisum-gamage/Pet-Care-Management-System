@@ -51,9 +51,9 @@ void addPetRecord()
     return;
   }
 
-  pet.petName = getNonEmptyInput("Enter Your Pet Name: ");
-  pet.petType = getNonEmptyInput("Enter Your Pet Type: ");
-  pet.breed = getNonEmptyInput("Enter Your Pet Breed: ");
+  pet.petName = getNonEmptyNoCommaInput("Enter Your Pet Name: ");
+  pet.petType = getNonEmptyNoCommaInput("Enter Your Pet Type: ");
+  pet.breed = getNonEmptyNoCommaInput("Enter Your Pet Breed: ");
   pet.age = getValidAge("Enter Your Pet Age: ");
 
   while (true)
@@ -84,9 +84,17 @@ void addPetRecord()
       cout << "Invalid gender choice. Please select 1 or 2." << endl;
     }
   }
-  
-  cout << "Enter Pet Special Notes (do not use commas): ";
-  getline(cin, pet.specialNotes);
+
+  while (true)
+  {
+    cout << "Enter Pet Special Notes (do not use commas): ";
+    getline(cin, pet.specialNotes);
+    if (pet.specialNotes.find(',') == string::npos)
+    {
+      break;
+    }
+    cout << "Commas (,) are not allowed. Please try again.\n";
+  }
 
   ofstream file(PETS_FILE, ios::app);
 
@@ -120,6 +128,11 @@ void viewPetList()
 
   while (getline(file, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Pet pet = parsePet(line);
 
     cout << "\nPet ID: " << pet.petID << endl;
@@ -164,6 +177,11 @@ void viewPetsByOwner()
 
   while (getline(file, line))
   {
+    if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+    {
+      continue;
+    }
+
     Pet pet = parsePet(line);
 
     if (pet.ownerID == searchOwnerID)

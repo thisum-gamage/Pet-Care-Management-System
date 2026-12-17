@@ -14,6 +14,8 @@ string convertToUpper(string text);
 
 string getNonEmptyInput(const string &prompt);
 
+string getNonEmptyNoCommaInput(const string &prompt);
+
 int getValidAge(const string &prompt);
 
 int getMenuChoice();

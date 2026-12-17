@@ -147,6 +147,7 @@ Pet Care Management System/
 │   ├── pet.h
 │   ├── appointment.h
 │   ├── search.h
+|   ├── dashboard.h
 │   └── user.h
 │
 ├── src/
@@ -158,6 +159,7 @@ Pet Care Management System/
 │   ├── pet.cpp
 │   ├── appointment.cpp
 │   ├── search.cpp
+|   ├── dashboard.cpp
 │   └── user.cpp
 │
 ├── data/
@@ -168,6 +170,7 @@ Pet Care Management System/
 │   ├── temp1.txt
 │   └── temp2.txt
 │
+├── .github/workflows/main.yml
 ├── .gitignore
 └── README.md
 ```
@@ -194,6 +197,7 @@ The project follows a **modular structure** by separating declarations, implemen
 | `search.*`       | Search operations                   |
 | `user.*`         | User account management             |
 | `config.h`       | File path configuration             |
+| `dashboard.*`    | Display CLI summary dashboard counts |
 
 This separation makes the project easier to understand, maintain, debug, and extend.
 
@@ -252,7 +256,7 @@ cd Pet-Care-Management-System
 Using `g++`:
 
 ```bash
-g++ main.cpp src/input.cpp src/parser.cpp src/id_generator.cpp src/auth.cpp src/owner.cpp src/pet.cpp src/appointment.cpp src/search.cpp src/user.cpp -o main
+g++ main.cpp src/input.cpp src/parser.cpp src/id_generator.cpp src/auth.cpp src/owner.cpp src/pet.cpp src/appointment.cpp src/search.cpp src/user.cpp src/dashboard.cpp -Iinclude -o main
 ```
 
 ### 4. Run the application
@@ -305,7 +309,6 @@ The project is currently being developed further as a **portfolio project**, wit
 
 The following features are planned for future versions:
 
-- 📊 Dashboard with system statistics
 - 📈 Improved reports and analytics
 - 🐕 Detailed pet profiles
 - 📅 Appointment history and timeline

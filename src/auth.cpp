@@ -50,7 +50,17 @@ bool login(User &loggedInUser)
 
     while (getline(file, line))
     {
+      if (line.empty() || line.find_first_not_of(" \t\r") == string::npos)
+      {
+        continue;
+      }
+
       User user = parseUser(line);
+
+      if (user.userID == -1)
+      {
+        continue;
+      }
 
       if (enteredUsername == user.username &&
           enteredPassword == user.password)

@@ -33,13 +33,20 @@ string generateNextPrefixedID(
 
     getline(ss, id, ',');
 
-    if (!id.empty() && id.length() > prefix.length())
+    if (id.length() > prefix.length() && id.rfind(prefix, 0) == 0)
     {
-      int currentID = stoi(id.substr(prefix.length()));
-
-      if (currentID > highestID)
+      try
       {
-        highestID = currentID;
+        int currentID = stoi(id.substr(prefix.length()));
+
+        if (currentID > highestID)
+        {
+          highestID = currentID;
+        }
+      }
+      catch (...)
+      {
+        continue;
       }
     }
   }

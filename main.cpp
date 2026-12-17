@@ -280,7 +280,7 @@ void administratorMenu()
       cout << "Invalid Option!!!" << endl;
       break;
     }
-  } while (option != 8);
+  } while (option != 9);
 }
 
 void receptionistMenu()
